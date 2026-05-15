@@ -1,0 +1,410 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    padding: 20px;
+    background: #667eea;
+    position: relative;
+}
+
+/* === Weather effect canvas (sky + scene + particles) === */
+#weatherCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Lightning flash overlay */
+.lightning-flash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3);
+    pointer-events: none;
+    z-index: 0;
+    animation: flash 0.6s ease-out forwards;
+}
+
+@keyframes flash {
+    0% { opacity: 0; }
+    8% { opacity: 1; }
+    12% { opacity: 0.6; }
+    16% { opacity: 0.9; }
+    30% { opacity: 0.1; }
+    100% { opacity: 0; }
+}
+
+/* === Layout === */
+.container {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* === Header === */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    margin: 0;
+    letter-spacing: 0.02em;
+}
+
+.ctrl-btn {
+    padding: 7px 12px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+.ctrl-btn:hover { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.22); }
+
+.lang-select {
+    padding: 7px 14px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.lang-select:hover {
+    border-color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.22);
+}
+
+.lang-select:focus {
+    border-color: #fff;
+}
+
+.lang-select option {
+    color: #333;
+    background: #fff;
+}
+
+/* === Glass card base === */
+.card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255,255,255,0.15);
+    padding: 24px;
+    width: 100%;
+}
+
+/* === Search area === */
+.search-card {
+    display: flex;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+}
+
+.search-input-wrap {
+    flex: 1;
+    position: relative;
+}
+
+.search-card input {
+    width: 100%;
+    padding: 13px 18px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    font-size: 1rem;
+    outline: none;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.search-card input::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.search-card input:focus {
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* === Search suggestions dropdown === */
+.suggestions {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 6px;
+    list-style: none;
+    background: rgba(30, 30, 60, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    overflow: hidden;
+    z-index: 10;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.suggestions.show {
+    display: block;
+}
+
+.suggestions li {
+    padding: 11px 18px;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.12s;
+}
+
+.suggestions li:hover,
+.suggestions li.active {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.suggestions li .city-name {
+    font-weight: 500;
+}
+
+.suggestions li .city-meta {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.search-card button {
+    padding: 13px 30px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+
+.search-card button:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.search-card button:active {
+    transform: translateY(0);
+}
+
+.search-card button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* === Quick lists (recent & favorites) === */
+.quick-lists {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.quick-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quick-label {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+
+.quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.quick-chip {
+    padding: 5px 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(255,255,255,0.85);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.quick-chip:hover { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.5); }
+
+/* === Status message === */
+#box {
+    text-align: center;
+    color: rgba(255,255,255,0.9);
+    font-size: 1rem;
+    min-height: 24px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+/* === Result row === */
+.result-row {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+}
+
+.result-card {
+    flex: 1;
+}
+
+.result-card h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* === Weather icon === */
+#weatherIcon {
+    font-size: 4.5rem;
+    text-align: center;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+}
+
+/* === Info labels === */
+#cityInfo, #weather {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+    align-items: center;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.label {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* === Favorite button === */
+.fav-btn {
+    margin-top: 12px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.fav-btn:hover { background: rgba(255,255,255,0.2); }
+.fav-btn.saved { color: #ffd966; border-color: rgba(255,217,102,0.5); }
+
+/* === Weather summary === */
+.weather-summary {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* === Responsive === */
+@media (max-width: 520px) {
+    .result-row {
+        flex-direction: column;
+    }
+
+    .search-card {
+        flex-direction: column;
+    }
+
+    .search-card button {
+        width: 100%;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+}

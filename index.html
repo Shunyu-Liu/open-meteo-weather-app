@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title data-i18n="title">Weather App</title>
+        <link rel="stylesheet" href="style.css">
+        <script type="module" src="js/main.js"></script>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1 data-i18n="title">Weather App</h1>
+                <div class="header-controls">
+                    <button id="tempToggle" class="ctrl-btn" title="Switch °C / °F">°C</button>
+                    <select id="langSelect" class="lang-select">
+                        <option value="en">English</option>
+                        <option value="zh">中文</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card search-card">
+                <div class="search-input-wrap">
+                    <input type="text" id="city" data-i18n="searchPlaceholder" placeholder="Enter city name..." autocomplete="off">
+                    <ul class="suggestions" id="suggestions"></ul>
+                </div>
+                <button data-i18n="searchButton">Search</button>
+            </div>
+
+            <div class="quick-lists" id="quickLists" style="display:none;">
+                <div class="quick-section" id="recentSection">
+                    <span class="quick-label" data-i18n="recentTitle">Recent</span>
+                    <div class="quick-chips" id="recentChips"></div>
+                </div>
+                <div class="quick-section" id="favSection">
+                    <span class="quick-label" data-i18n="favoritesTitle">Favorites</span>
+                    <div class="quick-chips" id="favChips"></div>
+                </div>
+            </div>
+
+            <div id="box"></div>
+
+            <div class="result-row">
+                <div class="card result-card" id="cityCard" style="display:none;">
+                    <h2 data-i18n="locationHeading">Location</h2>
+                    <div id="cityInfo"></div>
+                    <button id="favBtn" class="fav-btn" style="display:none;"></button>
+                </div>
+                <div class="card result-card" id="weatherCard" style="display:none;">
+                    <h2 data-i18n="weatherHeading">Weather</h2>
+                    <div id="weatherIcon"></div>
+                    <div id="weather"></div>
+                    <div id="weatherSummary" class="weather-summary"></div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>
